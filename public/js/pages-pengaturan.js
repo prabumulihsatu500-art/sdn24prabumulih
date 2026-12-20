@@ -14,7 +14,7 @@ import {
   ACTIONS,
   CHANGES,
 } from "./state.js";
-import { ic, head, toast, ask, konfirmasi } from "./ui.js";
+import { ic, head, toast, ask, dialogPilih, konfirmasi } from "./ui.js";
 import { simpan } from "./store.js";
 import { api } from "./api.js";
 import { buatContoh } from "./sample.js";
@@ -40,6 +40,7 @@ PAGES.pengaturan = () => {
     <section class="panel settings-panel">
       <div class="panel-head"><div><h2>Akun</h2><p class="muted">${esc(user.email || "")}</p></div></div>
       <div class="panel-actions">
+        ${user.admin ? '<button type="button" class="btn" data-act="kodeGuru">Admin &middot; Buat kode reset guru</button>' : ""}
         <button type="button" class="btn ghost" data-act="ubahSandi">Ubah kata sandi</button>
         <button type="button" class="btn ghost" data-act="keluar">${ic("keluar")}Keluar dari akun</button>
       </div>
@@ -78,6 +79,24 @@ CHANGES.profil = (el, data) => {
   simpan();
   toast("Profil tersimpan");
 };
+
+ACTIONS.kodeGuru = () => ask("Buat kode reset guru", [
+  { k: "email", label: "Email akun guru", type: "email", hint: "Pastikan identitas guru sebelum membuat kode." },
+  { k: "current", label: "Kata sandi administrator", type: "password", autocomplete: "current-password" },
+], async ({ email, current }) => {
+  const res = await api.recovery({ action: "issue", email, current });
+  if (!res.ok) throw new Error(res.body?.error || "Kode belum bisa dibuat.");
+  setTimeout(async () => {
+    await dialogPilih({
+      title: "Kode sekali pakai",
+      html: `<p>Kirim hanya kepada pemilik akun ${esc(email)}. Berlaku 15 menit.</p>
+        <input aria-label="Kode reset" readonly value="${esc(res.body.code)}" style="width:100%;font-family:monospace">
+        <p>Guru memilih Lupa kata sandi di halaman masuk.</p>`,
+      actions: [{ label: "Selesai", value: true }],
+    });
+    document.querySelector('#dlg input[aria-label="Kode reset"]')?.remove();
+  }, 0);
+});
 
 ACTIONS.ubahSandi = () =>
   ask(

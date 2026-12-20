@@ -242,7 +242,7 @@ async function handleLogin(req, res) {
 
   loginAttempts.delete(key);
   await createSession(req, res, user.id);
-  return sendJson(res, 200, { user: { id: user.id, name: user.name, email: user.email } });
+  return sendJson(res, 200, { user: { id: user.id, name: user.name, email: user.email, admin: isAdmin(user) } });
 }
 
 async function handleLogout(req, res) {
@@ -255,13 +255,56 @@ async function handleLogout(req, res) {
 async function handleMe(req, res) {
   const session = await readSession(req);
   if (!session) return sendJson(res, 401, { error: "Belum masuk." });
-  return sendJson(res, 200, { user: session.user });
+  return sendJson(res, 200, { user: { ...session.user, admin: isAdmin(session.user) } });
+}
+
+function isAdmin(user) {
+  return !!user && process.env.SCHOOL_ADMIN === sha256(user.id + ":" + user.email);
+}
+
+function recoveryKey(user, code) {
+  return "reset:" + sha256(JSON.stringify([user.id, user.password_hash, code]));
+}
+
+async function handleRecovery(req, res, body) {
+  const email = normalizeEmail(body.email);
+  if (!emailPattern.test(email) || email.length > 254)
+    return sendJson(res, 400, { error: "Periksa email guru." });
+  if (body.action === "issue") {
+    const session = await requireUser(req, res);
+    if (!session) return;
+    if (!isAdmin(session.user)) return sendJson(res, 403, { error: "Khusus administrator." });
+    const admin = await store.findUserById(session.user.id);
+    if (!await verifyPassword(String(body.current || ""), admin.password_hash))
+      return sendJson(res, 403, { error: "Sandi administrator salah." });
+    const teacher = await store.findUserByEmail(email);
+    if (!teacher || isAdmin(teacher))
+      return sendJson(res, 400, { error: "Gunakan email akun guru yang terdaftar." });
+    const code = crypto.randomBytes(16).toString("hex");
+    await store.createSession(recoveryKey(teacher, code), teacher.id, Date.now() + 900000);
+    return sendJson(res, 200, { code });
+  }
+  const code = String(body.code || "").trim().toLowerCase();
+  const next = String(body.next || "");
+  if (next.length < 8 || next.length > 200)
+    return sendJson(res, 400, { error: "Gunakan 8 sampai 200 karakter." });
+  const invalid = () => sendJson(res, 400, { error: "Periksa email dan kode atau minta kode baru." });
+  if (!/^[a-f0-9]{32}$/.test(code)) return invalid();
+  const user = await store.findUserByEmail(email);
+  if (!user || isAdmin(user)) return invalid();
+  const key = recoveryKey(user, code);
+  if (!await store.consumeRecovery(key, user.id)) return invalid();
+  const passwordHash = await hashPassword(next);
+  if (!await store.replacePassword(user, passwordHash)) return invalid();
+  await store.deleteSessionsByUser(user.id);
+  return sendJson(res, 200, { ok: true });
 }
 
 async function handlePassword(req, res) {
+  const body = (await readJson(req)) || {};
+  if (body.action === "issue" || body.action === "reset") return handleRecovery(req, res, body);
   const session = await requireUser(req, res);
   if (!session) return;
-  const body = (await readJson(req)) || {};
   const current = String(body.current || "");
   const next = String(body.next || "");
   if (next.length < 8 || next.length > 200) {

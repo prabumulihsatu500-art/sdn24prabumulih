@@ -27,6 +27,7 @@ export const api = {
   register: (name, email, password) =>
     request("/api/register", { method: "POST", body: json({ name, email, password }) }),
   logout: () => request("/api/logout", { method: "POST", body: "{}" }),
+  recovery: (body) => request("/api/password", { method: "POST", body: json(body) }),
   changePassword: (current, next) =>
     request("/api/password", { method: "POST", body: json({ current, next }) }),
   getPlanner: () => request("/api/planner", { cache: "no-store" }),

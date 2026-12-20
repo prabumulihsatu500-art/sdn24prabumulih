@@ -167,7 +167,7 @@ export function ask(title, fields, onSave, opts = {}) {
     const values = {};
     for (const f of fields) {
       const el = form.elements.namedItem(f.k);
-      values[f.k] = el ? String(el.value).trim() : "";
+      values[f.k] = el ? (f.type === "password" ? el.value : String(el.value).trim()) : "";
     }
     busy = true;
     submitBtn.disabled = true;

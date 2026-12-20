@@ -89,6 +89,16 @@ class SqliteStore {
     }
   }
 
+  async consumeRecovery(key, id) {
+    return this.db.prepare("DELETE FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?")
+      .run(key, id, Date.now()).changes === 1;
+  }
+
+  async replacePassword(user, hash) {
+    return this.db.prepare("UPDATE users SET password_hash=? WHERE id=? AND password_hash=?")
+      .run(hash, user.id, user.password_hash).changes === 1;
+  }
+
   async updatePassword(userId, passwordHash) {
     this.db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
   }
@@ -252,6 +262,22 @@ class SupabaseStore {
       }
       throw err;
     }
+  }
+
+  async consumeRecovery(key, id) {
+    const rows = await this.request("DELETE", "sessions", {
+      query: `?select=user_id&token_hash=eq.${encodeURIComponent(key)}&user_id=eq.${id}&expires_at=gt.${Date.now()}`,
+      prefer: "return=representation",
+    });
+    return rows?.length === 1;
+  }
+
+  async replacePassword(user, hash) {
+    const rows = await this.request("PATCH", "users", {
+      query: `?select=id&id=eq.${user.id}&password_hash=eq.${encodeURIComponent(user.password_hash)}`,
+      body: { password_hash: hash }, prefer: "return=representation",
+    });
+    return rows?.length === 1;
   }
 
   async updatePassword(userId, passwordHash) {

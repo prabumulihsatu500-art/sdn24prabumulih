@@ -368,11 +368,25 @@ const authName = document.getElementById("auth-name");
 const authEmail = document.getElementById("auth-email");
 const authPassword = document.getElementById("auth-password");
 const authTabs = Array.from(document.querySelectorAll(".auth-tab"));
+const forgot = document.getElementById("forgot");
+const resetCode = document.getElementById("reset-code");
+const resetConfirm = document.getElementById("reset-confirm");
+const resetSuccess = document.getElementById("reset-success");
+forgot.onclick = () => {
+  if (!authBusy) setAuthMode(authMode === "reset" ? "masuk" : "reset");
+};
 let authMode = "masuk";
 let authBusy = false;
 
 function setAuthMode(mode) {
+  const reset = mode === "reset";
   authMode = mode;
+  resetSuccess.hidden = true;
+  resetCode.value = resetConfirm.value = authPassword.value = "";
+  document.getElementById("recovery-fields").hidden = !reset;
+  forgot.hidden = mode === "daftar";
+  forgot.textContent = reset ? "Kembali ke Masuk" : "Lupa kata sandi?";
+  document.querySelector('label[for="auth-password"]').textContent = reset ? "Kata sandi baru" : "Kata sandi";
   authTabs.forEach((tab) => {
     const on = tab.dataset.authMode === mode;
     tab.classList.toggle("on", on);
@@ -380,10 +394,10 @@ function setAuthMode(mode) {
   });
   authNameField.hidden = mode !== "daftar";
   authName.required = mode === "daftar";
-  authPassword.autocomplete = mode === "daftar" ? "new-password" : "current-password";
-  authPassword.placeholder = mode === "daftar" ? "Minimal 8 karakter" : "Kata sandi";
+  authPassword.autocomplete = mode !== "masuk" ? "new-password" : "current-password";
+  authPassword.placeholder = mode !== "masuk" ? "Minimal 8 karakter" : "Kata sandi";
   authEmail.autocomplete = mode === "daftar" ? "username" : "email";
-  authSubmit.textContent = mode === "daftar" ? "Daftar" : "Masuk";
+  authSubmit.textContent = reset ? "Atur ulang kata sandi" : mode === "daftar" ? "Daftar" : "Masuk";
   showAuthError("");
 }
 
@@ -396,7 +410,7 @@ function showAuthError(message) {
 function setAuthBusy(busy) {
   authBusy = busy;
   authSubmit.disabled = busy;
-  authSubmit.textContent = busy ? "Memproses…" : authMode === "daftar" ? "Daftar" : "Masuk";
+  authSubmit.textContent = busy ? "Memproses…" : authMode === "reset" ? "Atur ulang kata sandi" : authMode === "daftar" ? "Daftar" : "Masuk";
 }
 
 function showAuth(message = "") {
@@ -474,6 +488,16 @@ if (authForm) {
     setAuthBusy(true);
     showAuthError("");
     try {
+      if (authMode === "reset") {
+        if (!resetCode.value.trim()) return showAuthError("Masukkan kode dari administrator.");
+        if (password !== resetConfirm.value) return showAuthError("Kata sandi tidak sama.");
+        const result = await api.recovery({ action: "reset", email, code: resetCode.value, next: password });
+        if (!result.ok) return showAuthError(result.body?.error || "Gagal mengatur ulang sandi.");
+        setAuthMode("masuk");
+        resetSuccess.hidden = false;
+        authPassword.focus();
+        return;
+      }
       const res =
         authMode === "daftar"
           ? await api.register(name, email, password)
