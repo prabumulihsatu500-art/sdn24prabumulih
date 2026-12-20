@@ -224,7 +224,8 @@ async function handleLogin(req, res) {
   const body = (await readJson(req)) || {};
   const email = normalizeEmail(body.email);
   const password = String(body.password || "");
-  const key = `${req.socket?.remoteAddress || "local"}:${email}`;
+  const loginEmail = email === "admin" ? "admin@sd24prabumulih.invalid" : email;
+  const key = `${req.socket?.remoteAddress || "local"}:${loginEmail}`;
 
   if (isThrottled(key)) {
     return sendJson(res, 429, { error: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi." });
@@ -233,7 +234,7 @@ async function handleLogin(req, res) {
     return sendJson(res, 400, { error: "Isi email dan kata sandi." });
   }
 
-  const user = await store.findUserByEmail(email);
+  const user = await store.findUserByEmail(loginEmail);
   const valid = user ? await verifyPassword(password, user.password_hash) : false;
   if (!valid) {
     noteFailure(key);

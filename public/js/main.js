@@ -396,7 +396,11 @@ function setAuthMode(mode) {
   authName.required = mode === "daftar";
   authPassword.autocomplete = mode !== "masuk" ? "new-password" : "current-password";
   authPassword.placeholder = mode !== "masuk" ? "Minimal 8 karakter" : "Kata sandi";
-  authEmail.autocomplete = mode === "daftar" ? "username" : "email";
+  const login = mode === "masuk";
+  authEmail.type = login ? "text" : "email";
+  authEmail.autocomplete = login ? "username" : "email";
+  authEmail.placeholder = login ? "Email atau nama pengguna" : "nama@sekolah.sch.id";
+  document.querySelector('label[for="auth-email"]').textContent = login ? "Email atau nama pengguna" : "Email";
   authSubmit.textContent = reset ? "Atur ulang kata sandi" : mode === "daftar" ? "Daftar" : "Masuk";
   showAuthError("");
 }
