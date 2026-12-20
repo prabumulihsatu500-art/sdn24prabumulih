@@ -118,7 +118,7 @@ function sidebarHtml() {
   return `<div class="brand">
       <a class="logo" href="#beranda" aria-label="Buku Kerja Guru, ke Beranda">
         <span class="logo-mascot">${mascotMark()}</span>
-        <span class="logo-text"><b>Buku Kerja Guru</b><small>Catat · Ajar · Nilai</small></span>
+        <span class="logo-text"><b>Buku Kerja Guru</b><small>${esc(sekolah)}</small></span>
       </a>
     </div>
     <nav aria-label="Menu utama">${NAV.map(
@@ -169,11 +169,11 @@ function topbarHtml() {
 function updateAccountSummary() {
   const nameEl = document.querySelector(".account-name");
   const avatarEl = document.querySelector(".avatar");
-  const subEl = document.querySelector(".account-sub");
+  const schoolLabels = document.querySelectorAll(".account-sub, #side .logo-text small");
   const nama = namaProfil();
   if (nameEl) nameEl.textContent = nama;
   if (avatarEl) avatarEl.textContent = inisial(nama);
-  if (subEl) subEl.textContent = S.profil.sekolah || "Ruang kerja guru";
+  for (const label of schoolLabels) label.textContent = S.profil.sekolah || "Ruang kerja guru";
 }
 
 function updateTopbar() {

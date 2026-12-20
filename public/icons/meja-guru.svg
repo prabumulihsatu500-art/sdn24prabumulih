@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 265">
+<defs>
+ <linearGradient id="cup" x2="1" y2="1"><stop stop-color="#ffda73"/><stop offset="1" stop-color="#efa23e"/></linearGradient>
+ <linearGradient id="pot" x2="1" y2="1"><stop stop-color="#76d7d1"/><stop offset="1" stop-color="#248da7"/></linearGradient>
+ <g id="flower"><path fill="currentColor" d="M0-13C-20-41-37-4-14-3C-46 8-13 35-6 14C-1 42 32 22 13 8C43 9 34-27 11-11C18-33-9-39 0-13"/><circle r="8" fill="#ffdf76"/></g>
+ <g id="pencil"><path fill="currentColor" d="M-7 0H7V117H-7z"/><path fill="#ffdfb1" d="M-7 0L0-22 7 0z"/><path fill="#294765" d="M-3-14L0-22 3-14z"/><path stroke="#fff" opacity=".4" stroke-width="3" d="M-4 2v107"/></g>
+ <path id="spark" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/>
+</defs>
+<circle cx="323" cy="125" r="110" fill="#fff" opacity=".56"/>
+<ellipse cx="228" cy="234" rx="210" ry="12" fill="#8ac8eb" opacity=".36"/>
+<use href="#spark" x="49" y="92" fill="#ffb63c"/><use href="#spark" x="169" y="36" fill="#fff"/><use href="#spark" x="427" y="148" fill="#ffb63c"/>
+<g stroke-linejoin="round" stroke-width="8" fill="#fff9e9">
+<rect x="31" y="198" width="179" height="30" rx="7" stroke="#2286cf"/>
+<rect x="48" y="166" width="155" height="27" rx="6" stroke="#fa886b" transform="rotate(-3 125 180)"/>
+<rect x="36" y="135" width="166" height="26" rx="5" stroke="#42978b" transform="rotate(3 119 148)"/>
+</g>
+<path stroke="#e9d9bf" stroke-width="3" d="M54 211h139M54 218h124M64 180l111-6M58 145l129 6"/>
+<path fill="#fcaf3d" d="M78 175l18-1v28l-9-6-9 7z"/>
+<path fill="#f35d57" d="M116 90c-38-18-38 48 0 40 32 13 44-54 0-40"/>
+<path d="M116 91q-3-16 8-23" fill="none" stroke="#795043" stroke-width="5" stroke-linecap="round"/>
+<path d="M118 82q5-22 31-14-8 18-31 14" fill="#439f68"/><path d="M99 99l-2 7" stroke="white" stroke-width="5" stroke-linecap="round"/>
+<use href="#pencil" color="#317aca" transform="translate(218 70) rotate(-15)"/>
+<use href="#pencil" color="#ff7565" transform="translate(259 47) rotate(3)"/>
+<use href="#pencil" color="#44b798" transform="translate(297 70) rotate(16)"/>
+<path fill="url(#cup)" d="M215 134h85l-7 86q-1 11-12 11h-48q-11 0-11-11z"/>
+<rect x="212" y="131" width="91" height="15" rx="6" fill="#ffce67"/>
+<path fill="#fff" d="M257 202q-31-21-15-30 9-4 15 5 7-9 15-5 16 9-15 30"/>
+<path fill="none" stroke="#478d79" stroke-width="5" d="M367 180l-29-82m29 76l34-89m-32 89l-4-112"/>
+<path fill="#54ad7b" d="M366 151q-39 0-45-30 33 1 45 30m3 6q14-39 49-34-12 31-49 34"/>
+<use href="#flower" color="#ff9679" transform="translate(364 65) scale(1.05)"/>
+<use href="#flower" color="#ffbd49" transform="translate(332 96) scale(.83)"/>
+<use href="#flower" color="#699de7" transform="translate(402 86) scale(.87)"/>
+<path fill="url(#pot)" d="M334 155h70q-6 13-1 26c7 34-6 51-34 51s-43-20-34-51q5-13-1-26"/>
+<path stroke="white" fill="none" stroke-width="5" stroke-linecap="round" d="M356 194q13 16 26 0"/>
+</svg>

@@ -12,7 +12,7 @@ import {
   kelasNama,
   kelasWarna,
 } from "./state.js";
-import { ic, toast } from "./ui.js";
+import { ic } from "./ui.js";
 
 const RING_C = 2 * Math.PI * 50;
 
@@ -22,82 +22,6 @@ function greetingText() {
   if (h < 15) return "Selamat siang";
   if (h < 18) return "Selamat sore";
   return "Selamat malam";
-}
-
-function heroScene() {
-  return `<div class="hero-scene" aria-hidden="true">
-    <svg class="hero-svg" viewBox="0 0 560 340" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="heroBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb0ff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient>
-        <linearGradient id="heroBelly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7ecff"/></linearGradient>
-      </defs>
-      <circle cx="480" cy="62" r="54" fill="#ffe79a" opacity=".32"/>
-      <circle cx="480" cy="62" r="30" fill="#ffe27a"/>
-      <g transform="translate(44 54)"><g class="cloud c1" fill="#ffffff" opacity=".9">
-        <ellipse cx="0" cy="0" rx="30" ry="13"/><ellipse cx="26" cy="-9" rx="24" ry="18"/><ellipse cx="54" cy="2" rx="27" ry="13"/>
-      </g></g>
-      <g transform="translate(420 92) scale(.8)"><g class="cloud c2" fill="#ffffff" opacity=".82">
-        <ellipse cx="0" cy="0" rx="30" ry="13"/><ellipse cx="26" cy="-9" rx="24" ry="18"/><ellipse cx="54" cy="2" rx="27" ry="13"/>
-      </g></g>
-      <g transform="translate(188 30) scale(.58)"><g class="cloud c3" fill="#ffffff" opacity=".72">
-        <ellipse cx="0" cy="0" rx="30" ry="13"/><ellipse cx="26" cy="-9" rx="24" ry="18"/><ellipse cx="54" cy="2" rx="27" ry="13"/>
-      </g></g>
-      <path d="M0 268 Q140 206 290 248 T560 232 L560 340 L0 340 Z" fill="#b6ecd0"/>
-      <path d="M0 292 Q150 248 310 280 T560 268 L560 340 L0 340 Z" fill="#86dcae"/>
-      <path d="M0 320 Q170 284 340 306 T560 296 L560 340 L0 340 Z" fill="#64c998"/>
-
-      <g transform="translate(58 192)">
-        <rect x="0" y="28" width="96" height="54" rx="5" fill="#fff8ec"/>
-        <path d="M-8 30 L48 0 L104 30 Z" fill="#ff8a65"/>
-        <path d="M48 0 L48 -26" stroke="#9fb6cc" stroke-width="3" stroke-linecap="round"/>
-        <path d="M48 -26 h20 v12 h-20 z" fill="#ef5350"/>
-        <rect x="38" y="50" width="20" height="32" rx="4" fill="#ffb74d"/>
-        <rect x="10" y="42" width="18" height="15" rx="3" fill="#8fd0ff"/>
-        <rect x="68" y="42" width="18" height="15" rx="3" fill="#8fd0ff"/>
-        <rect x="42" y="36" width="12" height="10" rx="2" fill="#ffe082"/>
-      </g>
-      <g>
-        <circle cx="184" cy="274" r="17" fill="#4fb583"/>
-        <circle cx="202" cy="260" r="22" fill="#4fb583"/>
-        <circle cx="223" cy="274" r="16" fill="#4fb583"/>
-        <rect x="199" y="282" width="7" height="20" rx="3" fill="#96633f"/>
-      </g>
-      <g class="twinkle t1" fill="#fff6c9"><path d="M294 92 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/></g>
-      <g class="twinkle t2" fill="#ffffff"><path d="M520 128 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>
-      <g class="twinkle t3" fill="#fff6c9"><path d="M300 196 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z"/></g>
-
-      <g transform="translate(350 56) scale(1.68)"><g class="mascot-bob">
-        <ellipse cx="55" cy="153" rx="46" ry="6" fill="rgba(15,60,100,.16)"/>
-        <rect x="22" y="114" width="66" height="10" rx="4" fill="#ffc531"/>
-        <rect x="32" y="116" width="18" height="6" rx="2" fill="#fff7dd"/>
-        <rect x="28" y="124" width="58" height="10" rx="4" fill="#ff8a65"/>
-        <rect x="16" y="134" width="74" height="11" rx="4" fill="#57b8ff"/>
-        <path d="M42 104 l-6 9 M42 104 l0 10 M42 104 l6 9" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <path d="M68 104 l-6 9 M68 104 l0 10 M68 104 l6 9" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round" fill="none"/>
-        <path d="M30 34 Q20 12 39 24 Z" fill="#2f7cf6"/>
-        <path d="M80 34 Q90 12 71 24 Z" fill="#2f7cf6"/>
-        <ellipse cx="55" cy="66" rx="38" ry="42" fill="url(#heroBody)"/>
-        <ellipse cx="55" cy="76" rx="24" ry="26" fill="url(#heroBelly)"/>
-        <path d="M20 64 Q0 54 -4 22 Q10 28 24 42 Q18 54 20 64 Z" fill="#2e79ef" class="wing-wave"/>
-        <path d="M90 64 Q107 78 101 102 Q86 96 82 80 Z" fill="#2e79ef"/>
-        <circle cx="39" cy="54" r="16" fill="#fff"/>
-        <circle cx="71" cy="54" r="16" fill="#fff"/>
-        <circle cx="41" cy="57" r="7" fill="#14335c"/>
-        <circle cx="69" cy="57" r="7" fill="#14335c"/>
-        <circle cx="43.5" cy="54.5" r="2.4" fill="#fff"/>
-        <circle cx="71.5" cy="54.5" r="2.4" fill="#fff"/>
-        <circle cx="39" cy="54" r="17.5" fill="none" stroke="#ffc531" stroke-width="3"/>
-        <circle cx="71" cy="54" r="17.5" fill="none" stroke="#ffc531" stroke-width="3"/>
-        <path d="M56.5 54h-3" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/>
-        <path d="M21.5 53 L13 48 M88.5 53 L97 48" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/>
-        <path d="M48 63 L55 73 L62 63 Q55 67 48 63 Z" fill="#ff9f1c"/>
-        <ellipse cx="24" cy="68" rx="5.5" ry="3.2" fill="#ff9fb6" opacity=".55"/>
-        <ellipse cx="86" cy="68" rx="5.5" ry="3.2" fill="#ff9fb6" opacity=".55"/>
-        <path d="M18 82 Q55 98 92 82 L90 95 Q55 112 20 95 Z" fill="#ffc531"/>
-        <path d="M82 91 L102 112 L89 120 L75 99 Z" fill="#ffb020"/>
-      </g></g>
-    </svg>
-  </div>`;
 }
 
 function classThumb() {
@@ -258,30 +182,6 @@ PAGES.beranda = () => {
       <a class="btn ghost sm goal-btn" href="#presensi">${ic("presensi")}Catat presensi</a>
     </section>`;
 
-  const tasksCard = `<section class="rail-card tasks-card">
-      <div class="rail-head"><h2>Tugas menunggu</h2><a class="see-all" href="#tugas">Semua</a></div>
-      ${
-        tunda.length
-          ? `<div class="rank-list">${tunda
-              .slice(0, 4)
-              .map(
-                (t, i) => `<a class="rank-row" href="#tugas">
-                  <span class="rank-num rank-${Math.min(i, 3)}">${i + 1}</span>
-                  <span class="rank-main"><b>${esc(t.judul)}</b><small>${
-                    t.tenggat
-                      ? `Tenggat ${fmt(t.tenggat, { day: "numeric", month: "short" })}${t.tenggat < today ? " · terlewat" : ""}`
-                      : "Tanpa tenggat"
-                  }</small></span>
-                  <span class="rank-arrow">${ic("lanjut")}</span>
-                </a>`
-              )
-              .join("")}</div>`
-          : `<div class="rail-empty"><p class="muted">Semua tugas sudah selesai.</p><button type="button" class="btn ghost sm" data-act="tambahTugas">${ic(
-              "tambah"
-            )}Tugas baru</button></div>`
-      }
-    </section>`;
-
   const totalTugas = S.tugas.length;
   const donePct = totalTugas ? Math.round((selesai / totalTugas) * 100) : 0;
   const doneCard = `<section class="rail-card done-card">
@@ -293,33 +193,59 @@ PAGES.beranda = () => {
       </div>
     </section>`;
 
-  return `<div class="home-grid">
-    <div class="home-main">
-      <section class="home-hero">
-        <div class="hero-copy">
-          <p class="hero-date">${tanggal}</p>
-          <h1 class="hero-title">${greetingText()},<br><span class="hero-name">${esc(nama)}</span><span class="wave" aria-hidden="true">👋</span></h1>
-          <p class="hero-sub">Satu langkah lagi untuk kelas yang lebih tertata.</p>
-          <div class="hero-actions">${cta}</div>
+  const schedule = S.jadwal.filter(j => +j.hari === now.getDay()).sort((a,b) => a.mulai.localeCompare(b.mulai));
+  const summary = [
+    ["kelas", S.kelas.length, "Kelas aktif"],
+    ["siswa", totalSiswa, "Total siswa"],
+    ["tugas", tunda.length, "Tugas menunggu"],
+    ["jurnal", jumlahJurnal, "Jurnal bulan ini"],
+  ].map(([key, count, label]) => `<a class="summary-tile" href="#${key}">
+    <span>${ic(key)}</span><div><strong data-count="${count}">${bilangan(count)}</strong>${label}</div></a>`).join("");
+  return `<div class="planner">
+    <section class="welcome">
+      <div>
+        <span class="date-tag">${ic("kalender")}${tanggal}</span>
+        <h1>${greetingText()}, <em>${esc(nama)}</em>!</h1>
+        <p>Siapkan pelajaran, catat kegiatan kelas, dan pantau perkembangan siswa.</p>
+        <div class="school-tags">
+          <a href="#pengaturan">${ic("kelas")}${esc(S.profil.sekolah || "Atur sekolah")}</a>
+          <a href="#pengaturan">${ic("kalender")}Tahun ajaran ${esc(S.profil.tahun || "-")}</a>
         </div>
-        <a class="hero-pill" href="#pengaturan">${ic("kalender")}<span>Tahun ajaran ${esc(S.profil.tahun || "-")}</span>${ic("lanjut")}</a>
-        ${heroScene()}
+        <div class="welcome-actions">${cta}<button type="button" class="btn ghost" data-act="tambahJurnal">${ic("jurnal")}Tulis jurnal</button></div>
+      </div>
+      <img alt="" src="/icons/meja-guru.svg" width="460" height="265">
+    </section>
+    <div class="summary-row">${summary}</div>
+    <div class="day-grid">
+      <section class="daily">
+        <header><h2>${ic("jadwal")}Jadwal hari ini</h2><a href="#jadwal">Lihat jadwal</a></header>
+        ${schedule.length ? schedule.map(j => `<a class="period" href="#jadwal">
+          <span>${esc(j.mulai)} &ndash; ${esc(j.selesai)}</span>
+          <strong>${esc(kelasNama(j.kelasId))}</strong> ${esc(j.ruang || "")}</a>`).join("") :
+          `<div class="day-empty">${ic("jadwal")}<strong>Belum ada jam mengajar hari ini</strong>
+          <a href="#jadwal">Lihat jadwal mingguan &rarr;</a></div>`}
       </section>
-      ${continueHtml}
-      <section class="home-section">
-        <div class="section-row"><h2>Pintasan</h2><span class="section-hint">Menu yang sering dipakai</span></div>
-        <div class="skills-grid">${skills}</div>
+      <section class="daily">
+        <header><h2>${ic("tugas")}Tugas menunggu</h2><a href="#tugas">Semua tugas</a></header>
+        ${tunda.length ? tunda.slice(0,4).map(t => `<label class="pending">
+          <input type="checkbox" data-change="cekTugas" data-id="${esc(t.id)}">
+          <span>${esc(t.judul)}<small class="${t.tenggat && t.tenggat < today ? "late" : ""}">${t.tenggat ? "Tenggat " + fmt(t.tenggat, { day:"numeric", month:"long" }) : "Tanpa tenggat"}</small></span>
+        </label>`).join("") : `<div class="day-empty">${ic("tugas")}<strong>${totalTugas ? "Semua tugas sudah selesai" : "Belum ada tugas"}</strong>
+          <button class="btn ghost sm" data-act="tambahTugas">${ic("tambah")}Tambah tugas</button></div>`}
       </section>
-      ${
-        S.kelas.length
-          ? `<section class="home-section">
-              <div class="section-row"><h2>Kelas saya</h2><a class="see-all" href="#kelas">Lihat semua ${ic("lanjut")}</a></div>
-              <div class="classes-row">${kelasCards}</div>
-            </section>`
-          : ""
-      }
     </div>
-    <aside class="home-rail">${goalCard}${tasksCard}${doneCard}</aside>
+    <section class="home-section">
+      <div class="section-row"><h2>Akses cepat</h2></div>
+      <div class="skills-grid">${skills}</div>
+    </section>
+    <div class="day-grid">
+      <div class="more-classes">${continueHtml}${doneCard}</div>
+      ${goalCard}
+    </div>
+    ${S.kelas.length ? `<section class="home-section">
+      <div class="section-row"><h2>Kelas saya</h2><a class="see-all" href="#kelas">Lihat semua ${ic("lanjut")}</a></div>
+      <div class="classes-row">${kelasCards}</div>
+    </section>` : ""}
   </div>`;
 };
 

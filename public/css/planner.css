@@ -1,0 +1,90 @@
+/* Buku Kerja Guru - tema langit */
+@media screen {
+  :root { --side:#d8efff; --bg:#eff8ff; --serif:Georgia, "Times New Roman", serif; }
+  body { background:var(--bg); }
+  #side { background:linear-gradient(165deg,#cfeaff,#e5f5ff); border-color:#cde5f5; }
+  #side .nav-label { color:#4f7593; letter-spacing:.06em; text-transform:uppercase; }
+  #side .nav-link { color:#284961; border-radius:10px; }
+  #side .nav-link:hover { background:#ffffffa8; }
+  #side .nav-link.on { background:linear-gradient(105deg,#026ab7,#088dd4); color:white; box-shadow:0 5px 12px #0265a72e; }
+  #side .nav-link.on .ic { color:inherit; }
+  #side .logo-text b,.planner h2,.panel h2,.page h1 { font-family:var(--serif); color:#142f50; }
+  #side .logo-text b { font-size:19px; }
+  #side .logo-text small { color:#466783; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:145px; }
+  #side .brand { border-bottom:1px solid #bdddf0; }
+  #side .side-promo { display:none; }
+  .topbar { background:#eff8fff2; padding-block:10px; }
+  .panel,.planner .rail-card,.planner .continue-card,.planner .skill-card { border:1px solid #d5e8f6; border-radius:14px; box-shadow:0 2px 4px #17497e06; }
+  .planner,.more-classes { display:grid; gap:20px; min-width:0; grid-template-columns:minmax(0,1fr); }
+  .planner :is(.summary-tile,.school-tags a,.daily a,.hero-cta) { text-decoration:none; }
+  .planner :is(a,button):focus-visible { outline:3px solid #077dc0; outline-offset:3px; }
+  .planner { max-width:1200px; margin:auto; }
+  .welcome { display:grid; grid-template-columns:55% 45%; align-items:center; border:2px solid #3aa5e7; border-radius:20px; padding:34px 3.6%; min-height:314px;
+    background:linear-gradient(115deg,#d5efff 0%,#ecf9ff 59%,#ccecff); box-shadow:inset 0 0 0 4px #ffffff94,0 4px 12px #2d8cca14; }
+  .welcome img { width:100%; height:auto; }
+  .welcome h1 { margin:13px 0 10px; color:#142e50; font:700 clamp(30px,2.7vw,43px)/1.13 var(--serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .welcome em { color:#0579bc; }
+  .welcome p { margin:0; color:#42637b; font-size:14px; line-height:1.6; max-width:42ch; }
+  .date-tag,.school-tags a { display:inline-flex; gap:7px; align-items:center; padding:6px 11px; font-size:12px; font-weight:700; border-radius:30px; background:#fff; color:#006ba8; }
+  .school-tags,.welcome-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px; }
+  .school-tags a { background:#ffffffbd; color:#324f6e; font-weight:600; overflow-wrap:anywhere; }
+  .welcome .ic { width:15px; height:15px; flex:none; }
+  .welcome-actions { margin-top:20px; }
+  .welcome-actions .hero-cta,.welcome-actions .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; height:40px; min-height:0; font-size:13px; border-radius:10px; box-shadow:0 2px 4px #144a7b0d; background:#fff; color:#183854; border:1px solid #c3e0f4; }
+  .welcome-actions .hero-cta { color:white; background:#047abe; border-color:transparent; }
+  .welcome-actions .hero-cta .ic:last-child { display:none; }
+  .welcome-actions :is(a,button):hover { background:#005e9d; color:white; }
+  .summary-row,.day-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .summary-tile,.daily { border-radius:14px; border:1px solid #d6e7f5; box-shadow:0 2px 4px #144a7b08; background:white; }
+  .summary-tile { --t:#d8edff; --i:#006fc4; background:radial-gradient(circle at 97% 15%,#ffffff66 0 40px,transparent 41px),linear-gradient(110deg,#fff 18%,var(--t)); display:flex; align-items:center; gap:13px; padding:18px; color:#3f566a; font-size:12px; font-weight:600; }
+  .summary-tile:nth-child(2) { --t:#d6f5ea; --i:#127857; }
+  .summary-tile:nth-child(3) { --t:#ffe1e7; --i:#be405a; }
+  .summary-tile:nth-child(4) { --t:#ffefcb; --i:#a56304; }
+  .summary-tile>span,.daily h2 .ic,.day-empty>.ic { display:grid; place-items:center; width:43px; height:43px; background:var(--t,#e1f3ff); color:var(--i,#0777b8); border-radius:12px; flex:none; }
+  .summary-tile strong { display:block; font-size:26px; letter-spacing:-.04em; color:#163654; line-height:1.2; margin-bottom:3px; }
+  .summary-tile:hover { border-color:#63b8ed; }
+  .day-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .daily { display:flex; flex-direction:column; min-width:0; padding-bottom:6px; }
+  .daily header,.daily h2,.pending,.period { display:flex; align-items:center; gap:10px; }
+  .daily header { padding:15px 19px; justify-content:space-between; border-bottom:1px solid #e2effa; }
+  .planner h2 { font-size:18px; letter-spacing:-.02em; margin:0; }
+  .daily h2 .ic { width:30px; height:30px; padding:7px; border-radius:9px; }
+  .daily a { font-weight:700; font-size:13px; color:#006fae; }
+  .daily a:hover { text-decoration:underline; }
+  .day-empty { flex:1; min-height:183px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:12px; padding:22px; font-size:14px; }
+  .day-empty>.ic { padding:11px; }
+  .pending,.period { margin:0 20px; min-height:59px; padding:10px 0; font-weight:600; font-size:14px; cursor:pointer; overflow-wrap:anywhere; }
+  .pending+.pending,.period+.period { border-top:1px solid #e9f1f8; }
+  .pending input { accent-color:#047abe; width:17px; height:17px; flex:none; }
+  .pending small { display:block; color:#546b85; font-weight:500; margin-top:3px; }
+  .pending .late { color:#bb364e; }
+  .period { flex-wrap:wrap; }
+  .period span { background:#eaf7ff; border-radius:8px; padding:6px; }
+  .more-classes { align-content:start; }
+}
+@media screen and (min-width:901px) {
+  #main { padding:8px clamp(22px,3vw,52px) 60px; }
+  #topbar { padding-inline:clamp(22px,3vw,52px); }
+}
+@media screen and (max-width:1120px) {
+  .summary-row,.day-grid,.planner { gap:12px; }
+  .summary-tile { padding:12px 9px; gap:7px; }
+  .summary-tile>span { width:32px; height:34px; }
+  .daily header { padding:13px; }
+  .daily h2 { font-size:16px; }
+}
+@media screen and (max-width:730px) {
+  .summary-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .day-grid,.welcome { grid-template-columns:minmax(0,1fr); }
+  .welcome { padding:22px 18px; min-height:0; position:relative; }
+  .welcome img { position:absolute; width:23%; right:8px; top:5px; }
+  .welcome h1 { margin-top:24px; font-size:29px; }
+  .date-tag,.school-tags a { font-size:11px; padding:5px 8px; }
+  .welcome-actions .hero-cta,.welcome-actions .btn { padding:0 10px; font-size:12px; width:auto; }
+  .summary-tile { font-size:11px; }
+  .summary-tile strong { font-size:22px; }
+  .day-empty { min-height:144px; }
+}
+@media screen and (min-width:461px) and (max-width:730px) {
+  .welcome img { width:100px; }
+}
