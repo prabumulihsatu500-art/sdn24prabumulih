@@ -15,8 +15,11 @@ const SESSION_DAYS = 30;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_PLANNER_BYTES = 1_500_000;
 
-const store = await createStore(DATA_DIR);
-setInterval(() => {
+const missingConfig = process.env.VERCEL && (!process.env.SUPABASE_URL ||
+  !(process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+if (missingConfig) console.error("Vercel membutuhkan SUPABASE_URL dan SUPABASE_SERVICE_KEY.");
+const store = missingConfig ? null : await createStore(DATA_DIR);
+if (store) setInterval(() => {
   store.cleanupSessions(Date.now()).catch(() => {});
 }, 60 * 60 * 1000).unref();
 
@@ -103,7 +106,29 @@ async function requireUser(req, res) {
   return session;
 }
 
-function readJson(req) {
+async function readJson(req) {
+  // Vercel dapat menyediakan isi permintaan yang sudah dibaca.
+  if ("body" in req) {
+    let body;
+    try {
+      body = req.body;
+    } catch {
+      throw Object.assign(new Error("JSON tidak valid"), { code: "BAD_JSON" });
+    }
+    if (body !== undefined || req.readableEnded) {
+      const raw = typeof body === "string" || Buffer.isBuffer(body);
+      if (Number(req.headers["content-length"]) > MAX_BODY_BYTES ||
+          Buffer.byteLength(raw ? body : JSON.stringify(body ?? null)) > MAX_BODY_BYTES) {
+        throw Object.assign(new Error("terlalu besar"), { code: "TOO_LARGE" });
+      }
+      if (!raw) return body ?? null;
+      try {
+        return body.length ? JSON.parse(body.toString()) : null;
+      } catch {
+        throw Object.assign(new Error("JSON tidak valid"), { code: "BAD_JSON" });
+      }
+    }
+  }
   return new Promise((resolve, reject) => {
     let size = 0;
     let tooLarge = false;
@@ -153,7 +178,7 @@ function noteFailure(key) {
     entry.count += 1;
   }
 }
-setInterval(() => {
+if (store) setInterval(() => {
   const now = Date.now();
   for (const [key, entry] of loginAttempts) if (entry.resetAt < now) loginAttempts.delete(key);
 }, 10 * 60 * 1000).unref();
@@ -364,6 +389,7 @@ export async function handleRequest(req, res) {
 
   try {
     if (pathname.startsWith("/api/")) {
+      if (!store) return sendJson(res, 503, { error: "Database belum dikonfigurasi." });
       const method = req.method || "GET";
       if (pathname === "/api/register" && method === "POST") return await handleRegister(req, res);
       if (pathname === "/api/login" && method === "POST") return await handleLogin(req, res);
