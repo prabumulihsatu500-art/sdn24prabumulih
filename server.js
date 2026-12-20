@@ -431,3 +431,4 @@ if (!process.env.VERCEL) {
     else console.log(`Data tersimpan di ${path.join(DATA_DIR, "app.db")}`);
   });
 }
+export default handleRequest;
