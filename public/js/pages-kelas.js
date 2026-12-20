@@ -24,10 +24,42 @@ import { simpan } from "./store.js";
 
 /* ---------- Kelas ---------- */
 
+const mapelSD = ["Agama", "PKn", "Bahasa Indonesia", "IPAS", "PJOK", "Seni", "Matematika", "Bahasa Inggris"];
+
+function unikMapel(nama) {
+  const hasil = new Map();
+  for (const item of nama) {
+    const label = item?.trim().replace(/\s+/g, " ");
+    if (label && !hasil.has(label.toLowerCase())) hasil.set(label.toLowerCase(), label);
+  }
+  return [...hasil.values()];
+}
+
+function daftarMapel(k) {
+  return unikMapel([...(k.daftarMapel || [k.mapel]),
+    ...S.asesmen.filter((a) => a.kelasId === k.id).map(mapelAsesmen)]);
+}
+
+const isianMapel = (daftar) => ({
+  k: "daftar", type: "textarea", rows: 5, label: "Mata pelajaran",
+  value: daftar.join("\n"), hint: "Satu per baris atau pisahkan dengan koma. Mapel yang memiliki asesmen tetap muncul.",
+});
+const bacaMapel = (teks) => unikMapel(teks.split(/[,;\n]/));
+
+ACTIONS.aturMapel = (el, { id }) => {
+  const k = S.kelas.find((x) => x.id === id);
+  if (!k) return;
+  ask("Atur mata pelajaran", [isianMapel(daftarMapel(k))], ({ daftar }) => {
+    k.daftarMapel = bacaMapel(daftar);
+    simpan();
+    render();
+  });
+};
+
 PAGES.kelas = () => {
   const h = head(
     "Kelas",
-    "Kelas dan mata pelajaran yang Anda ampu",
+    "Satu daftar siswa untuk semua mata pelajaran di kelas.",
     `<button type="button" class="btn" data-act="tambahKelas">${ic("tambah")}Tambah kelas</button>`
   );
   if (!S.kelas.length)
@@ -46,8 +78,9 @@ PAGES.kelas = () => {
       .map((k) => {
         const jumlah = S.siswa.filter((s) => s.kelasId === k.id).length;
         return `<article class="panel class-card ${kelasWarna(k.id)}">
-          <div><h2><span class="class-dot"></span>${esc(k.nama)}</h2><p class="muted">${esc(k.mapel || "Tanpa mata pelajaran")} · ${jumlah} siswa</p></div>
-          <div class="card-actions">
+          <div><h2><span class="class-dot"></span>${esc(k.nama)}</h2><p class="muted">${esc(daftarMapel(k).join(", ") || "Belum ada mapel")} · ${jumlah} siswa</p></div>
+          <div class="card-actions" style="flex-wrap:wrap">
+            <button type="button" class="btn ghost sm" data-act="aturMapel" data-id="${esc(k.id)}">Atur mapel</button>
             <button type="button" class="btn ghost sm" data-act="bukaSiswa" data-id="${k.id}">Lihat siswa</button>
             <button type="button" class="icon-btn icon-danger" data-act="hapusKelas" data-id="${k.id}" aria-label="Hapus kelas ${esc(k.nama)}" title="Hapus kelas">${ic("hapus")}</button>
           </div>
@@ -61,15 +94,16 @@ ACTIONS.tambahKelas = () =>
   ask(
     "Tambah kelas",
     [
-      { k: "nama", label: "Nama kelas", ph: "Contoh: VII A" },
-      { k: "mapel", label: "Mata pelajaran", ph: "Contoh: Matematika" },
+      { k: "nama", label: "Nama kelas", ph: "Contoh: 3 A" },
+      isianMapel(mapelSD),
     ],
     (o) => {
       if (!o.nama) {
         toast("Isi nama kelas");
         return false;
       }
-      S.kelas.push({ id: uid(), nama: o.nama, mapel: o.mapel });
+      UI.kelas = uid();
+      S.kelas.push({ id: UI.kelas, nama: o.nama, daftarMapel: bacaMapel(o.daftar) });
       simpan();
       render();
     }
@@ -338,11 +372,21 @@ ACTIONS.semuaHadir = () => {
 
 /* ---------- Nilai ---------- */
 
+CHANGES.filterMapel = (el) => {
+  UI.filterMapel = el.value;
+  render();
+};
+
 PAGES.nilai = () => {
   if (!S.kelas.length) return butuhKelas("Nilai");
   const k = kid();
   const sis = S.siswa.filter((s) => s.kelasId === k);
-  const as = S.asesmen.filter((a) => a.kelasId === k);
+  const daftar = daftarMapel(S.kelas.find((x) => x.id === k));
+  if (!daftar.includes(UI.filterMapel)) UI.filterMapel = "";
+  const filter = `<select aria-label="Filter mata pelajaran" data-change="filterMapel"><option value="">Semua mapel</option>
+    ${daftar.map((m) => `<option${m === UI.filterMapel ? " selected" : ""}>${esc(m)}</option>`).join("")}</select>`;
+  const as = S.asesmen.filter((a) => a.kelasId === k && (!UI.filterMapel ||
+    mapelAsesmen(a).replace(/\s+/g, " ").toLowerCase() === UI.filterMapel.toLowerCase()));
   const kk = +S.profil.kktp || 75;
   const rataSiswa = (s) => {
     const v = as.map((a) => a.skor[s.id]).filter((x) => x !== undefined);
@@ -353,7 +397,7 @@ PAGES.nilai = () => {
   const bawah = rs.filter((x) => x < kk).length;
   const sub = rk === null ? "Belum ada nilai" : `Rata-rata kelas ${angka(rk)} · ${bawah} siswa di bawah KKTP (${kk})`;
 
-  const actions = `${selKelas()}<button type="button" class="btn" data-act="tambahAsesmen">${ic("tambah")}Tambah asesmen</button>`;
+  const actions = `${selKelas()}${filter}<button type="button" class="btn" data-act="tambahAsesmen">${ic("tambah")}Tambah asesmen</button>`;
   const h = head("Nilai", sub, actions);
   if (!sis.length)
     return (
@@ -415,7 +459,7 @@ ACTIONS.tambahAsesmen = () => {
     "Tambah asesmen",
     [
       { k: "nama", label: "Nama asesmen", ph: "Contoh: Kuis Bilangan Bulat" },
-      { k: "mapel", label: "Mata pelajaran", value: S.kelas.find((k) => k.id === kid())?.mapel || "", ph: "Contoh: Matematika" },
+      { k: "mapel", label: "Mata pelajaran", value: UI.filterMapel || "", suggestions: daftarMapel(S.kelas.find((k) => k.id === kid())), ph: "Pilih atau ketik mapel" },
       { k: "jenis", label: "Jenis", type: "select", options: [["Formatif", "Formatif"], ["Sumatif", "Sumatif"]] },
       { k: "tanggal", label: "Tanggal", type: "date", value: iso(new Date()) },
     ],
@@ -424,6 +468,11 @@ ACTIONS.tambahAsesmen = () => {
         toast("Isi nama asesmen");
         return false;
       }
+      if (!o.mapel) {
+        toast("Pilih mata pelajaran");
+        return false;
+      }
+      if (UI.filterMapel) UI.filterMapel = o.mapel;
       S.asesmen.push({
         mapel: o.mapel,
         id: uid(),
@@ -728,13 +777,14 @@ ACTIONS.ubahMapelAsesmen = (el, { id }) => {
   const a = S.asesmen.find((item) => item.id === id);
   if (!a) return;
   ask("Ubah mata pelajaran", [
-    { k: "mapel", label: "Mata pelajaran", value: mapelAsesmen(a) },
+    { k: "mapel", label: "Mata pelajaran", value: mapelAsesmen(a), suggestions: daftarMapel(S.kelas.find((k) => k.id === a.kelasId)) },
   ], ({ mapel }) => {
     if (!mapel) {
       toast("Isi mata pelajaran");
       return false;
     }
     a.mapel = mapel;
+    if (UI.filterMapel) UI.filterMapel = mapel;
     simpan();
     render();
   });
@@ -763,6 +813,10 @@ function rekapLeger() {
   const cocok = (tgl) => !pilih || semester(tgl) === pilih;
   const presensi = hari.filter((x) => cocok(x.split("|")[1])).map((key) => S.presensi[key]);
   const grup = new Map();
+  const kelas = S.kelas.find((x) => x.id === k);
+  for (const nama of unikMapel(kelas.daftarMapel || [kelas.mapel])) {
+    grup.set(nama.toLowerCase(), { nama, daftar: [] });
+  }
   let belum = 0;
   for (const a of semua.filter((a) => cocok(a.tanggal))) {
     const nama = mapelAsesmen(a).replace(/\s+/g, " ");

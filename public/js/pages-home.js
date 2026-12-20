@@ -105,7 +105,7 @@ PAGES.beranda = () => {
         <div class="continue-card">
           <div class="continue-thumb">${classThumb()}</div>
           <div class="continue-main">
-            <p class="continue-eyebrow">${esc(cur.mapel || "Kelas")} · ${curSiswa.length} siswa</p>
+            <p class="continue-eyebrow">${esc(cur.daftarMapel ? "Wali kelas" : cur.mapel || "Kelas")} · ${curSiswa.length} siswa</p>
             <h3 class="continue-title">${esc(cur.nama)}</h3>
             <div class="continue-progress"><div class="bar"><i style="width:${curPct}%"></i></div><b>${curTercatat ? curPct + "%" : "0%"}</b></div>
             <p class="continue-note">${
@@ -149,7 +149,7 @@ PAGES.beranda = () => {
       const n = S.siswa.filter((s) => s.kelasId === k.id).length;
       return `<button type="button" class="class-mini ${kelasWarna(k.id)}" data-act="bukaSiswa" data-id="${k.id}">
         <span class="class-emblem">${ic("kelas")}</span>
-        <span class="class-mini-text"><b>${esc(k.nama)}</b><small>${esc(k.mapel || "Kelas")} · ${n} siswa</small></span>
+        <span class="class-mini-text"><b>${esc(k.nama)}</b><small>${esc(k.daftarMapel ? "Wali kelas" : k.mapel || "Kelas")} · ${n} siswa</small></span>
         <span class="class-mini-arrow">${ic("lanjut")}</span>
       </button>`;
     })

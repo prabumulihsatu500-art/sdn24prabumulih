@@ -133,7 +133,9 @@ export function ask(title, fields, onSave, opts = {}) {
       if (f.step != null) attrs.push(`step="${esc(f.step)}"`);
       if (f.inputmode) attrs.push(`inputmode="${esc(f.inputmode)}"`);
       if (f.autocomplete) attrs.push(`autocomplete="${esc(f.autocomplete)}"`);
+      if (f.suggestions) attrs.push(`list="${id}_list"`);
       control = `<input ${attrs.join(" ")}>`;
+      if (f.suggestions) control += `<datalist id="${id}_list">${f.suggestions.map((m) => `<option value="${esc(m)}"></option>`).join("")}</datalist>`;
     }
     return `<div class="field"><label for="${id}">${esc(f.label)}</label>${control}${
       f.hint ? `<small class="field-hint">${esc(f.hint)}</small>` : ""

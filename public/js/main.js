@@ -207,7 +207,7 @@ function searchHtml(raw) {
       if (label.toLowerCase().includes(q) || group.toLowerCase().includes(q)) menu.push({ id, label, group });
     })
   );
-  const kelas = S.kelas.filter((k) => `${k.nama} ${k.mapel || ""}`.toLowerCase().includes(q)).slice(0, 4);
+  const kelas = S.kelas.filter((k) => `${k.nama} ${k.daftarMapel?.join(" ") || k.mapel || ""}`.toLowerCase().includes(q)).slice(0, 4);
   const siswa = S.siswa
     .filter((s) => `${s.nama} ${s.nisn || ""} ${kelasNama(s.kelasId)}`.toLowerCase().includes(q))
     .slice(0, 5);
@@ -231,7 +231,7 @@ function searchHtml(raw) {
             k.id
           }"><span class="search-badge">${ic("kelas")}</span><span class="search-text"><b>${esc(
             k.nama
-          )}</b><small>${esc(k.mapel || "Kelas")}</small></span></button>`
+          )}</b><small>${esc(k.daftarMapel?.join(", ") || k.mapel || "Kelas")}</small></span></button>`
       )
       .join("")}</div>`;
   }
