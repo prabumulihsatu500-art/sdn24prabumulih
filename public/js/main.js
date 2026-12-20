@@ -47,6 +47,7 @@ const NAV = [
       ["siswa", "Siswa"],
       ["presensi", "Presensi"],
       ["nilai", "Nilai"],
+      ["leger", "Leger"],
       ["penugasan", "Penugasan"],
       ["denah", "Denah kursi"],
     ],

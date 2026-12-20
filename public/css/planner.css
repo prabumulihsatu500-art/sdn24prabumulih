@@ -88,3 +88,15 @@
 @media screen and (min-width:461px) and (max-width:730px) {
   .welcome img { width:100px; }
 }
+@page leger { size: A4 landscape; margin: 10mm; }
+@media print {
+  body:has(.leger) { page: leger; }
+  .table-wrap.leger { overflow: visible; break-inside: auto; }
+  .leger table.grade-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .leger .grade-table :is(th, td) {
+    position: static; white-space: normal; overflow-wrap: anywhere;
+    min-width: 0; padding: 4px; font-size: 9pt;
+  }
+  .leger .grade-table :is(th, td):first-child { width: 17%; }
+  .leger tr { break-inside: avoid; }
+}

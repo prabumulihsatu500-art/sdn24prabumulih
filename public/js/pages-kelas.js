@@ -1,3 +1,4 @@
+import { unduhExcel } from "./excel.js";
 import {
   S,
   UI,
@@ -381,7 +382,7 @@ PAGES.nilai = () => {
       .map(
         (a) => `<th><div class="grade-th"><div><span class="th-title">${esc(a.nama)}</span><span class="th-sub">${esc(
           a.jenis
-        )}, ${fmt(a.tanggal, { day: "numeric", month: "short" })}</span></div><button type="button" class="icon-btn icon-danger th-del" data-act="hapusAsesmen" data-id="${
+        )}, ${fmt(a.tanggal, { day: "numeric", month: "short" })}</span><button type="button" class="btn ghost sm" data-act="ubahMapelAsesmen" data-id="${esc(a.id)}" title="Ubah mata pelajaran">${esc(mapelAsesmen(a) || "Pilih mapel")}</button></div><button type="button" class="icon-btn icon-danger th-del" data-act="hapusAsesmen" data-id="${
           a.id
         }" aria-label="Hapus asesmen ${esc(a.nama)}" title="Hapus asesmen">${ic("hapus")}</button></div></th>`
       )
@@ -414,6 +415,7 @@ ACTIONS.tambahAsesmen = () => {
     "Tambah asesmen",
     [
       { k: "nama", label: "Nama asesmen", ph: "Contoh: Kuis Bilangan Bulat" },
+      { k: "mapel", label: "Mata pelajaran", value: S.kelas.find((k) => k.id === kid())?.mapel || "", ph: "Contoh: Matematika" },
       { k: "jenis", label: "Jenis", type: "select", options: [["Formatif", "Formatif"], ["Sumatif", "Sumatif"]] },
       { k: "tanggal", label: "Tanggal", type: "date", value: iso(new Date()) },
     ],
@@ -423,6 +425,7 @@ ACTIONS.tambahAsesmen = () => {
         return false;
       }
       S.asesmen.push({
+        mapel: o.mapel,
         id: uid(),
         kelasId: kid(),
         nama: o.nama,
@@ -713,4 +716,107 @@ ACTIONS.acakDenah = () => {
   if (ids.length > total) toast(`Kursi kurang ${ids.length - total}. Tambah baris atau kolom.`);
   simpan();
   render();
+};
+
+/* ---------- Leger ---------- */
+
+function mapelAsesmen(a) {
+  return a.mapel?.trim() || S.kelas.find((k) => k.id === a.kelasId)?.mapel?.trim() || "";
+}
+
+ACTIONS.ubahMapelAsesmen = (el, { id }) => {
+  const a = S.asesmen.find((item) => item.id === id);
+  if (!a) return;
+  ask("Ubah mata pelajaran", [
+    { k: "mapel", label: "Mata pelajaran", value: mapelAsesmen(a) },
+  ], ({ mapel }) => {
+    if (!mapel) {
+      toast("Isi mata pelajaran");
+      return false;
+    }
+    a.mapel = mapel;
+    simpan();
+    render();
+  });
+};
+
+function semester(tanggal) {
+  if (!tanggal) return "";
+  const genap = Number(tanggal.slice(5, 7)) <= 6;
+  const tahun = Number(tanggal.slice(0, 4)) - Number(genap);
+  return `${tahun}/${tahun + 1} · ${genap ? "Genap" : "Ganjil"}`;
+}
+
+CHANGES.semesterLeger = (el) => {
+  UI.semesterLeger = el.value;
+  render();
+};
+
+function rekapLeger() {
+  const k = kid();
+  const siswa = S.siswa.filter((s) => s.kelasId === k);
+  const semua = S.asesmen.filter((a) => a.kelasId === k);
+  const hari = Object.keys(S.presensi).filter((key) => key.startsWith(k + "|"));
+  const periode = [...new Set([...semua.map((a) => semester(a.tanggal)), ...hari.map((x) => semester(x.split("|")[1]))])].filter(Boolean).sort().reverse();
+  const pilih = UI.semesterLeger || "";
+  if (pilih && !periode.includes(pilih)) periode.unshift(pilih);
+  const cocok = (tgl) => !pilih || semester(tgl) === pilih;
+  const presensi = hari.filter((x) => cocok(x.split("|")[1])).map((key) => S.presensi[key]);
+  const grup = new Map();
+  let belum = 0;
+  for (const a of semua.filter((a) => cocok(a.tanggal))) {
+    const nama = mapelAsesmen(a).replace(/\s+/g, " ");
+    if (!nama) {
+      belum++;
+      continue;
+    }
+    const key = nama.toLowerCase();
+    if (!grup.has(key)) grup.set(key, { nama, daftar: [] });
+    grup.get(key).daftar.push(a);
+  }
+  const mapel = [...grup.values()];
+  const bulat = (n) => Math.round(n * 10) / 10;
+  const jumlah = (data) => data.reduce((sum, n) => sum + n, 0);
+  const hasil = siswa.map((s) => {
+    const nilai = mapel.map(({ daftar }) => {
+      const isi = daftar.map((a) => a.skor[s.id]).filter(Number.isFinite);
+      return isi.length ? bulat(jumlah(isi) / isi.length) : null;
+    });
+    const isi = nilai.filter(Number.isFinite);
+    const total = isi.length ? bulat(jumlah(isi)) : null;
+    const rata = isi.length ? bulat(total / isi.length) : null;
+    const absen = ["H", "S", "I", "A"].map((kode) => presensi.filter((p) => p[s.id] === kode).length);
+    return { nama: s.nama, nilai, total, rata, absen, lengkap: isi.length > 0 && isi.length === mapel.length };
+  });
+  const lengkap = hasil.filter((s) => s.lengkap);
+  const baris = hasil.map((s) => {
+    const peringkat = s.lengkap ? 1 + lengkap.filter((x) => x.rata > s.rata).length : null;
+    return [s.nama, ...s.nilai, s.total, s.rata, peringkat, ...s.absen];
+  });
+  const kolom = ["Nama siswa", ...mapel.map((m) => m.nama), "Jumlah", "Rata-rata", "Peringkat", "Hadir", "Sakit", "Izin", "Alpa"];
+  const judul = [S.profil.sekolah, kelasNama(k), pilih || "Semua periode"].filter(Boolean).join(" · ");
+  return { periode, pilih, judul, kolom, baris, belum, jumlahMapel: mapel.length };
+}
+
+ACTIONS.excelLeger = () => {
+  const { judul, kolom, baris } = rekapLeger();
+  unduhExcel([["Leger", judul], kolom, ...baris], "Leger-" + judul.replace(/[^a-z0-9]+/gi, "-"));
+};
+ACTIONS.cetakLeger = () => window.print();
+
+PAGES.leger = () => {
+  if (!S.kelas.length) return butuhKelas("Leger");
+  const { periode, pilih, judul, kolom, baris, belum, jumlahMapel } = rekapLeger();
+  const filter = `<select aria-label="Semester leger" data-change="semesterLeger"><option value="">Semua periode</option>
+    ${periode.map((p) => `<option${p === pilih ? " selected" : ""}>${esc(p)}</option>`).join("")}</select>`;
+  const tombol = baris.length ? `<button class="btn ghost" data-act="cetakLeger">Cetak / PDF</button>
+    <button class="btn" data-act="excelLeger">${ic("unduh")}Excel</button>` : "";
+  const h = head("Leger", esc(judul), selKelas() + filter + '<a class="btn ghost" href="#nilai">Buka Nilai</a>' + tombol);
+  if (!baris.length) return h + emptyView("leger", "Belum ada siswa", "Tambahkan siswa ke kelas ini terlebih dahulu.");
+  const pesan = belum ? `<p class="note">${belum} asesmen belum dihitung. Klik “Pilih mapel” di menu Nilai untuk melengkapinya.</p>` : "";
+  const tampil = (n, i) => n === null ? "–" : i === 0 ? esc(n) : i <= jumlahMapel + 2 ? angka(n) : n;
+  return h + pesan + `<p class="note">${jumlahMapel ? "Setiap mapel berbobot sama. Nilai kosong (–) diabaikan. Peringkat hanya untuk siswa yang memiliki nilai di semua mapel. Rata-rata yang sama mendapat peringkat yang sama." : "Belum ada nilai per mapel. Lengkapi asesmen di menu Nilai atau periksa semester."}</p>
+    <div class="table-wrap leger"><table class="grade-table"><thead><tr>
+    ${kolom.map((nama, i) => `<th scope="col" class="${i ? "num" : ""}">${esc(nama)}</th>`).join("")}</tr></thead>
+    <tbody>${baris.map((row) => `<tr>${row.map((n, i) => `<td class="${i ? "num" : ""}${i === jumlahMapel + 2 ? " rata" : ""}">${tampil(n, i)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 };
