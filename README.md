@@ -91,7 +91,32 @@ Catatan:
 - Kalau URL/key salah atau tabel belum dibuat, server tetap jalan dalam mode Supabase dan menampilkan peringatan di log; perbaiki `data\supabase.json` lalu restart.
 - Untuk membatalkan, hapus `data\supabase.json` dan restart → server kembali memakai SQLite lama.
 
-## Deploy ke Render gratis (tanpa PC menyala)
+## Deploy ke Vercel gratis (tanpa kartu, tanpa PC menyala)
+
+> Render sekarang meminta verifikasi kartu kredit (Add Card) untuk akun ini sehingga tidak bisa dilewati. Vercel Hobby tidak meminta kartu dan mendukung GitHub + Supabase + custom domain.
+
+File yang disiapkan: **`vercel.json`** dan folder **`api/`** (6 endpoint tipis yang memanggil `handleRequest` di `server.js`). Folder `public/` otomatis disajikan Vercel.
+
+1. Buka **vercel.com** → login pakai GitHub (`baymaxfery` sudah jadi collaborator repo `prabumulihsatu500-art/sdn24prabumulih`).
+2. **Add New → Project → Import Git Repository** → pilih `sdn24prabumulih` (kalau belum muncul: **Adjust GitHub App Permissions** → izinkan repo itu).
+3. Atur:
+   - Framework Preset: **Other**
+   - Root Directory: `./`
+   - Build Command: kosongkan / override off
+   - Output Directory: default
+4. Tambahkan **Environment Variables** (untuk Production):
+   - `SUPABASE_URL` = `https://mutyfqghzvprxlddtdsq.supabase.co`
+   - `SUPABASE_SERVICE_KEY` = secret key `sb_secret_...`
+   - `SECURE_COOKIES` = `1`
+   - `ALLOW_REGISTER` = `1` (ubah ke `0` setelah semua akun dibuat)
+   - `NODE_ENV` = `production`
+5. Klik **Deploy** → tunggu selesai → buka URL `https://<nama-project>.vercel.app`, cek login dan data (sama karena memakai Supabase).
+6. **Custom domain:** project Vercel → **Settings → Domains** → tambahkan `guru.sd24prabumulih.my.id` dan `sd24prabumulih.my.id`. Vercel menampilkan record DNS (biasanya A `76.76.21.21` untuk root dan CNAME `cname.vercel-dns.com` untuk subdomain). Di Cloudflare → DNS, ganti CNAME tunnel lama dengan record dari Vercel, Proxy status **DNS only** (awan abu-abu). Tunggu sertifikat aktif.
+7. Setelah domain via Vercel jalan, PC tidak perlu nyala lagi. Tunnel/autostart di PC opsional sebagai cadangan.
+
+Catatan Vercel Hobby: hanya untuk penggunaan non-komersial; kuota ±100 GB transfer, 1 juta invocations, 4 CPU-hours per bulan; function cold start cepat (bukan tidur 1 menit seperti Render). Backup harian di PC tetap jalan hanya saat PC menyala — jalankan `Backup Database.bat` berkala.
+
+## Deploy ke Render gratis (terkendala verifikasi kartu)
 
 Database sudah di Supabase, jadi server Node bisa dipindah ke Render free. File yang sudah disiapkan: **`Dockerfile`**, **`render.yaml`**, **`.dockerignore`**.
 
@@ -147,7 +172,10 @@ Data tersimpan otomatis ke akun (tersinkron antar perangkat) dengan salinan loka
 ## Struktur
 
 ```
-server.js              Server HTTP + API + autentikasi (tanpa dependensi)
+server.js              Server HTTP + API + autentikasi (tanpa dependensi; export handler untuk Vercel)
+api/*.js               Endpoint serverless Vercel (memanggil handleRequest)
+vercel.json            Konfigurasi header keamanan + deploy Vercel
+Dockerfile / render.yaml Opsional untuk Render/Docker (butuh verifikasi kartu)
 storage.mjs            Lapisan database: SQLite lokal atau Supabase REST
 supabase-schema.sql    Skema tabel Supabase (users, sessions, planners)
 migrate-to-supabase.mjs Script migrasi data SQLite -> Supabase

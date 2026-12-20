@@ -1,6 +1,5 @@
 import http from "node:http";
 import crypto from "node:crypto";
-import fs from "node:fs";
 import { readFile, stat as fsStat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -15,8 +14,6 @@ const HOST = process.env.HOST || "0.0.0.0";
 const SESSION_DAYS = 30;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_PLANNER_BYTES = 1_500_000;
-
-fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const store = await createStore(DATA_DIR);
 setInterval(() => {
@@ -338,7 +335,7 @@ async function serveStatic(req, res, pathname) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "same-origin");
@@ -388,7 +385,9 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) return sendJson(res, 500, { error: "Terjadi kesalahan di server." });
     return res.end();
   }
-});
+}
+
+const server = http.createServer(handleRequest);
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
@@ -399,8 +398,10 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Buku Kerja Guru berjalan di http://localhost:${PORT}`);
-  if (store.mode === "supabase") console.log(`Data tersimpan di Supabase (${store.url})`);
-  else console.log(`Data tersimpan di ${path.join(DATA_DIR, "app.db")}`);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Buku Kerja Guru berjalan di http://localhost:${PORT}`);
+    if (store.mode === "supabase") console.log(`Data tersimpan di Supabase (${store.url})`);
+    else console.log(`Data tersimpan di ${path.join(DATA_DIR, "app.db")}`);
+  });
+}
