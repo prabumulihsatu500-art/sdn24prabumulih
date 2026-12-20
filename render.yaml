@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: buku-kerja-guru
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: ALLOW_REGISTER
+        value: "1"
+      - key: SECURE_COOKIES
+        value: "1"

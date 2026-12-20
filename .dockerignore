@@ -1,0 +1,15 @@
+node_modules
+data
+backups
+.tmp
+.git
+.gitignore
+.commandcode
+*.log
+buka-brave.ps1
+start-web.ps1
+start-web-hidden.vbs
+Buka di Brave.bat
+Backup Database.bat
+supabase-config.example.json
+README.md

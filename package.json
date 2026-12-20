@@ -1,0 +1,14 @@
+{
+  "name": "buku-kerja-guru",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruang kerja harian guru: jadwal, kelas, siswa, presensi, nilai, modul ajar, dan komunikasi wali.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
